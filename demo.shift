@@ -1,7 +1,63 @@
-page "Shift demo"
+page "Shift Graphics – 3D + Extreme Particles"
+
 css
-  body{font-family:system-ui;background:#101a3a;color:#fff;text-align:center}
-h1 "Made with Shift"
-p "20,000 particles, one draw call"
-swarm 20000
-button @click=alert('Hello') "Click me"
+  *{box-sizing:border-box;margin:0}
+  body{
+    font-family:system-ui,-apple-system,sans-serif;
+    background:#050510;
+    color:#e0f0ff;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:24px 16px;
+  }
+  h1{
+    font-size:clamp(1.8rem,4vw,2.8rem);
+    margin:8px 0 4px;
+    background:linear-gradient(90deg,#4ef,#f0f);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .sub{opacity:.7;margin-bottom:28px;text-align:center;max-width:640px}
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:18px;
+    width:100%;
+    max-width:1200px;
+  }
+  canvas{
+    border-radius:12px;
+    box-shadow:0 0 50px #0af4;
+    width:100%;
+  }
+  .label{
+    font-size:.85rem;
+    opacity:.6;
+    margin-top:6px;
+    text-align:center;
+  }
+
+h1 "Shift Graphics Engine v2"
+p.sub "Real 3D point clouds + 100k–300k GPU particles at 60 fps. Move your mouse over the attract field."
+
+div.grid
+  div
+    swarm 140000 mode=3d
+    div.label "3D point cloud – 140 000 points"
+  div
+    swarm 120000 mode=starfield
+    div.label "Starfield – 120 000 points"
+  div
+    swarm 90000 mode=fire
+    div.label "Fire – 90 000 points"
+  div
+    swarm 80000 mode=attract
+    div.label "Attract (mouse reactive) – 80 000 points"
+  div
+    swarm 100000 mode=dense
+    div.label "Dense orbit – 100 000 points"
+  div
+    swarm 70000 mode=rain
+    div.label "Rain – 70 000 points"
