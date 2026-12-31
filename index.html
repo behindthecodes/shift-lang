@@ -1,66 +1,97 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shift: write, test, pack</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shift v2 – Write, Test, Benchmark</title>
 <style>
-body{margin:0;padding:24px;font:16px system-ui;background:#f4f6ff;color:#131a4a}
-h1{font-size:3rem;margin:0}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
-textarea,iframe{width:100%;height:420px;box-sizing:border-box;border:2px solid #2b3bd6;background:#fff}
-textarea{font:14px ui-monospace,monospace;padding:10px}
-button{font:inherit;background:#2b3bd6;color:#fff;border:0;padding:8px 14px;margin:8px 6px 0 0;cursor:pointer}
-pre{white-space:pre-wrap}
-#stage{position:relative;width:600px;max-width:100%;height:300px;overflow:hidden;background:#000}
-#stage i{position:absolute;width:2px;height:2px;background:#4ef}
-</style></head><body>
-<h1>Shift</h1><p>A short language that becomes a web page.</p>
-<div class="two"><textarea id="src" spellcheck="false" aria-label="Shift code"></textarea><iframe id="view" title="Preview"></iframe></div>
-<button id="save">Download .shift</button><button id="html">Download HTML</button><button id="pack">Download compressed</button><button id="test">Run tests</button><button id="ai">Copy AI prompt</button>
-<pre id="info" role="status"></pre>
-<h2>Speed test</h2><p>Moves the same number of dots with HTML elements, then with Shift’s swarm (graphics card). The result is from your device.</p>
-<label>Dots <input id="n" type="number" value="10000" min="100" max="100000"></label> <button id="bench">Start test</button>
-<pre id="result"></pre><div id="stage"></div>
+  body{margin:0;padding:24px;font:16px system-ui;background:#f0f4ff;color:#131a4a}
+  h1{font-size:2.6rem;margin:0 0 4px}
+  .sub{color:#456;margin-bottom:20px}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:16px}
+  textarea,iframe{width:100%;height:440px;box-sizing:border-box;border:2px solid #2b3bd6;background:#fff;border-radius:8px}
+  textarea{font:13px ui-monospace,monospace;padding:12px}
+  button{font:inherit;background:#2b3bd6;color:#fff;border:0;padding:9px 16px;margin:6px 6px 0 0;cursor:pointer;border-radius:6px}
+  button.secondary{background:#445}
+  pre{white-space:pre-wrap;background:#e8eeff;padding:12px;border-radius:8px;font-size:13px}
+  a{color:#2b3bd6}
+</style>
+</head>
+<body>
+<h1>Shift v2</h1>
+<p class="sub">AI-friendly language → HTML + extreme GPU graphics. 
+  <a href="benchmark.html">Open live HTML vs Shift FPS benchmark →</a>
+</p>
+
+<div class="two">
+  <textarea id="src" spellcheck="false" aria-label="Shift source"></textarea>
+  <iframe id="view" title="Preview"></iframe>
+</div>
+
+<button id="html">Download HTML</button>
+<button id="pack">Download compressed</button>
+<button id="packCsp" class="secondary">Download CSP-safe</button>
+<button id="ai">Copy AI prompt</button>
+<pre id="info"></pre>
+
 <script src="shift.js"></script>
 <script>
-const $=id=>document.getElementById(id), src=$('src');
-src.value=`page "My game"
+const $ = id => document.getElementById(id);
+const src = $('src');
+
+src.value = `page "Shift Graphics Demo"
 css
-  body{font-family:system-ui;background:#101a3a;color:#fff}
-h1 "Hello from Shift"
-swarm 5000
-div.menu
-  button @click=alert('Play') "Play"
-  a href=https://github.com "GitHub"`;
-const size=s=>new Blob([s]).size;
+  body{font-family:system-ui;background:#050510;color:#e0f0ff;margin:0;padding:20px;text-align:center}
+  h1{background:linear-gradient(90deg,#4ef,#f0f);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+h1 "New Shift – 3D + Particles"
+p "Move mouse over the attract field"
+div.row
+  swarm 80000 mode=3d
+  swarm 60000 mode=starfield
+  swarm 50000 mode=fire
+  swarm 45000 mode=attract
+`;
+
 let timer;
-async function run(){
-  const html=shiftCompile(src.value);$('view').srcdoc=html;
-  $('info').textContent=`Shift source: ${size(src.value)} bytes\nHTML output: ${size(html)} bytes\nCompressed file: ${size(await shiftPack(html))} bytes (small pages can get bigger)`;
+async function run() {
+  const html = shiftCompile(src.value, { pretty: true });
+  $('view').srcdoc = html;
+  const packed = await shiftPack(html);
+  const packedCsp = await shiftPack(html, { csp: true });
+  $('info').textContent =
+    `Source: ${new Blob([src.value]).size} bytes\n` +
+    `HTML: ${new Blob([html]).size} bytes\n` +
+    `Compressed: ${new Blob([packed]).size} bytes\n` +
+    `CSP-safe packed: ${new Blob([packedCsp]).size} bytes`;
 }
-src.oninput=()=>{clearTimeout(timer);timer=setTimeout(run,400)};run();
-function save(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click()}
-$('save').onclick=()=>save('app.shift',src.value);
-$('html').onclick=()=>save('app.html',shiftCompile(src.value));
-$('pack').onclick=async()=>save('app.min.html',await shiftPack(shiftCompile(src.value)));
-$('test').onclick=()=>{
-  const t=[['h1 "Hi"','<h1>Hi</h1>'],['p.a#b "x"','<p id="b" class="a">x</p>'],['div\n  span "y"','<div><span>y</span></div>'],['p "<b>"','<p>&lt;b></p>'],['img src=a.png','<img src="a.png">']];
-  $('info').textContent=t.map(([s,w])=>(shiftCompile(s).includes(w)?'PASS ':'FAIL ')+JSON.stringify(s)).join('\n');
-};
-const PROMPT=`Write web pages in Shift, not HTML. Rules:
+src.oninput = () => { clearTimeout(timer); timer = setTimeout(run, 350); };
+run();
+
+function save(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text]));
+  a.download = name;
+  a.click();
+}
+$('html').onclick = () => save('app.html', shiftCompile(src.value, { pretty: true }));
+$('pack').onclick = async () => save('app.min.html', await shiftPack(shiftCompile(src.value)));
+$('packCsp').onclick = async () => save('app.csp.html', await shiftPack(shiftCompile(src.value), { csp: true }));
+
+const PROMPT = `Write web pages in Shift v2, not HTML. Rules:
 - One element per line: tag.class#id attr=value "text". Indent 2 spaces for children. No closing tags.
 - page "Title" sets the title. Any HTML tag and attribute works.
 - @click=code adds an event. Quote values with spaces: style="color:red".
 - "css" or "js" alone on a line, then indented code.
-- swarm 20000 draws that many moving GPU particles.
-- For games, use a canvas plus a js block with requestAnimationFrame.`;
-$('ai').onclick=()=>navigator.clipboard.writeText(PROMPT).then(()=>$('info').textContent='Copied',()=>$('info').textContent=PROMPT);
-function fps(step){return new Promise(done=>{let f=0,start;requestAnimationFrame(function loop(t){start??=t;step(t);f++;t-start<3000?requestAnimationFrame(loop):done((f-1)*1000/(t-start))})})}
-$('bench').onclick=async()=>{
-  const n=Math.min(100000,+$('n').value||10000), st=$('stage'), out=$('result');$('bench').disabled=true;
-  st.innerHTML='<i></i>'.repeat(n);const d=[...st.children];
-  out.textContent='Testing HTML…';
-  const a=await fps(t=>d.forEach((e,i)=>{e.style.left=(i*7+t/10)%600+'px';e.style.top=(i*13)%300+'px'}));
-  st.innerHTML=`<canvas data-swarm="${n}" width="600" height="300"></canvas>`;shiftSwarm();
-  out.textContent='Testing Shift…';
-  const b=await fps(()=>{});
-  out.textContent=`HTML elements: ${a.toFixed(1)} frames per second\nShift swarm: ${b.toFixed(1)} frames per second\n${(b/a).toFixed(1)}× faster (your screen’s refresh rate is the upper limit)`;
-  $('bench').disabled=false;
-};
-</script></body></html>
+- swarm COUNT mode=MODE   → GPU particles
+  Modes: default | starfield | fire | rain | attract | 3d | dense
+  Example: swarm 120000 mode=3d
+  Example: swarm 80000 mode=attract
+- For games: use canvas + js block. Shift.delta, Shift.time, Shift.pointer, Shift.keys are available.
+- Prefer swarm for heavy particle / 3D backdrops. Keep game logic in js.`;
+$('ai').onclick = () => navigator.clipboard.writeText(PROMPT)
+  .then(() => $('info').textContent = 'AI prompt copied')
+  .catch(() => $('info').textContent = PROMPT);
+</script>
+</body>
+</html>
