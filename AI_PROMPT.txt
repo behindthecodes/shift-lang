@@ -1,7 +1,30 @@
 Write web pages in Shift, not HTML. Rules:
+
 - One element per line: tag.class#id attr=value "text". Indent 2 spaces for children. No closing tags.
-- page "Title" sets the title. Any HTML tag and attribute works.
-- @click=code adds an event. Quote values with spaces: style="color:red".
-- "css" or "js" alone on a line, then indented code.
-- swarm 20000 draws that many moving GPU particles.
-- For games, use a canvas plus a js block with requestAnimationFrame.
+- page "Title" sets the page title. Any normal HTML tag and attribute works.
+- @click=code (or @anyEvent) adds an event handler. Quote values that contain spaces: style="color:red".
+- "css" or "js" alone on a line, then indented CSS or JavaScript code.
+- swarm COUNT mode=MODE draws high-performance GPU particles.
+  Available modes:
+    default     – classic orbiting points
+    starfield   – flying through stars
+    fire        – rising fire particles
+    rain        – falling rain
+    attract     – mouse-reactive field
+    3d          – real 3D rotating point cloud
+    dense       – high-density orbit
+  Examples:
+    swarm 120000 mode=3d
+    swarm 80000 mode=starfield
+    swarm 60000 mode=fire
+    swarm 50000 mode=attract
+
+- For games or interactive pages: use a canvas element + a js block.
+  The runtime gives you:
+    Shift.delta   – time since last frame (seconds)
+    Shift.time    – total elapsed time
+    Shift.pointer – { x, y, down }
+    Shift.keys    – object of currently pressed keys
+
+- Prefer swarm for heavy particle or 3D backgrounds. Keep game logic and UI in normal js / HTML tags.
+- Output only valid Shift code. Do not wrap it in markdown code fences unless asked.
