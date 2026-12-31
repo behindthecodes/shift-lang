@@ -1,0 +1,7 @@
+Write web pages in Shift, not HTML. Rules:
+- One element per line: tag.class#id attr=value "text". Indent 2 spaces for children. No closing tags.
+- page "Title" sets the title. Any HTML tag and attribute works.
+- @click=code adds an event. Quote values with spaces: style="color:red".
+- "css" or "js" alone on a line, then indented code.
+- swarm 20000 draws that many moving GPU particles.
+- For games, use a canvas plus a js block with requestAnimationFrame.

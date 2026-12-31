@@ -1,0 +1,7 @@
+page "Shift demo"
+css
+  body{font-family:system-ui;background:#101a3a;color:#fff;text-align:center}
+h1 "Made with Shift"
+p "20,000 particles, one draw call"
+swarm 20000
+button @click=alert('Hello') "Click me"
